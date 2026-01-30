@@ -1,0 +1,19 @@
+{
+  "name": "settings-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm --filter \"./apps/*\" build",
+    "docker:up": "docker-compose up --build",
+    "docker:down": "docker-compose down -v",
+    "migrate": "docker-compose exec backend pnpm migration:run"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}

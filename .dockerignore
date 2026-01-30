@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+.git
+.gitignore
+*.log
+.env
+.env.local
+README.md
+.DS_Store
+postgres_data

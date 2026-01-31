@@ -182,25 +182,6 @@ docker volume rm settings-ai_postgres_data
 pnpm docker:up
 ```
 
-### Порты заняты
-```bash
-# Найдите процесс
-lsof -i :3000
-
-# Или измените порты в docker-compose.yml
-```
-
-Подробнее см. [TROUBLESHOOTING.md](./TROUBLESHOOTING.md)
-
-## 📚 Документация
-
-- [README.md](./README.md) - Полная документация (English)
-- [QUICKSTART.md](./QUICKSTART.md) - Быстрый старт
-- [FIX_401_ERROR.md](./FIX_401_ERROR.md) - Исправление ошибки 401
-- [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) - Решение проблем
-- [TECHNICAL_DETAILS.md](./TECHNICAL_DETAILS.md) - Технические детали
-- [ARCHITECTURE.md](./ARCHITECTURE.md) - Архитектура системы
-
 ## ✨ Ключевые особенности реализации
 
 ### 1. Композитный уникальный индекс

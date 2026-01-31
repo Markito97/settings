@@ -51,8 +51,9 @@ export function SettingForm({ isOpen, onClose, environment, setting }: SettingFo
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => settingsApi.update(id, data),
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['settings'] })
+      queryClient.invalidateQueries({ queryKey: ['history', variables.id] })
       onClose()
       reset()
     },

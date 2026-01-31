@@ -17,8 +17,13 @@ RUN pnpm install --frozen-lockfile
 # Build shared packages
 RUN pnpm --filter @settings-platform/types build
 
-# Build frontend
+# Build frontend with environment variables
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_API_TOKEN
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_TOKEN=$NEXT_PUBLIC_API_TOKEN
 ENV NEXT_TELEMETRY_DISABLED 1
+
 RUN pnpm --filter @settings-platform/frontend build
 
 # Production stage

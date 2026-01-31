@@ -1,225 +1,246 @@
-# Settings Platform
+# Settings Platform - Платформа управления настройками
 
-A modern monorepo platform for managing application settings across different environments (development, production) with full history tracking.
+Полнофункциональная монорепо платформа для управления настройками приложения с поддержкой разных окружений (development, production) и полной историей изменений.
 
-## Tech Stack
+## 🚀 Быстрый старт
 
-- **Frontend**: Next.js 14 (App Router), React, TanStack Query, Tailwind CSS
-- **Backend**: NestJS, TypeORM, PostgreSQL
-- **Monorepo**: pnpm workspaces
-- **Containerization**: Docker, Docker Compose
+### Запуск через Docker (рекомендуется)
 
-## Features
-
-- ✅ Manage settings across multiple environments (development, production)
-- ✅ Public and private settings with API token authentication
-- ✅ Full change history tracking with transactions
-- ✅ Modern, responsive UI with real-time updates
-- ✅ Composite unique constraint (key + environment)
-- ✅ Optimized database indexes for performance
-- ✅ Docker containerization for easy deployment
-
-## Project Structure
-
-```
-settings-platform/
-├── apps/
-│   ├── backend/          # NestJS API
-│   │   ├── src/
-│   │   │   ├── settings/
-│   │   │   ├── auth/
-│   │   │   ├── database/
-│   │   │   └── main.ts
-│   │   └── Dockerfile
-│   └── frontend/         # Next.js 14
-│       ├── app/
-│       ├── components/
-│       ├── lib/
-│       └── Dockerfile
-├── packages/
-│   └── types/            # Shared TypeScript types
-├── docker-compose.yml
-├── pnpm-workspace.yaml
-└── package.json
-```
-
-## Prerequisites
-
-- Node.js 18+
-- pnpm 8+
-- Docker and Docker Compose (for containerized setup)
-
-## Installation
-
-### Option 1: Docker (Recommended)
-
-1. Clone the repository and navigate to the project directory
-
-2. Start all services with Docker Compose:
 ```bash
+# 1. Запустите все сервисы
 pnpm docker:up
+
+# 2. Откройте в браузере
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:3001
 ```
 
-This will:
-- Start PostgreSQL database
-- Run database migrations automatically
-- Start the NestJS backend on port 3001
-- Start the Next.js frontend on port 3000
+### Остановка
 
-3. Access the applications:
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:3001
-- **PostgreSQL**: localhost:5432
-
-4. Stop all services:
 ```bash
 pnpm docker:down
 ```
 
-### Option 2: Local Development
+## 📋 Основные возможности
 
-1. Install dependencies:
+- ✅ Управление настройками для разных окружений (development/production)
+- ✅ Публичные и приватные настройки с API токеном
+- ✅ Полная история изменений с транзакциями
+- ✅ Современный UI с обновлением в реальном времени
+- ✅ Композитный уникальный индекс (key + environment)
+- ✅ Оптимизированные индексы базы данных
+- ✅ Docker контейнеризация
+
+## 🛠️ Технологии
+
+- **Frontend**: Next.js 14 (App Router), React, TanStack Query, Tailwind CSS
+- **Backend**: NestJS, TypeORM, PostgreSQL
+- **Monorepo**: pnpm workspaces
+- **Контейнеризация**: Docker, Docker Compose
+
+## 📊 Тестовые данные
+
+База данных автоматически заполняется 10 тестовыми настройками:
+- 5 настроек для development окружения
+- 5 настроек для production окружения
+- Смесь публичных и приватных настроек
+
+## 🔑 Аутентификация
+
+- **Токен**: `secret-token-123`
+- **Заголовок**: `x-api-token`
+- **Требуется для**: Создание, обновление, удаление, история, приватные настройки
+
+## 📖 API Endpoints
+
+### Публичные (без токена для публичных настроек)
+- `GET /api/settings?environment=development` - Получить все настройки
+- `GET /api/settings/:key?environment=development` - Получить конкретную настройку
+
+### Защищенные (требуют заголовок `x-api-token`)
+- `POST /api/settings` - Создать настройку
+- `PATCH /api/settings/:id` - Обновить настройку
+- `DELETE /api/settings/:id` - Удалить настройку
+- `GET /api/settings/:id/history` - Получить историю изменений
+
+## 🎯 Использование UI
+
+1. **Просмотр настроек:**
+   - Переключайтесь между Development и Production окружениями
+   - Видите все настройки для выбранного окружения
+
+2. **Создание настройки:**
+   - Нажмите кнопку "Create Setting"
+   - Заполните форму:
+     - Key: `my_setting`
+     - Environment: `development`
+     - Value: `{"test": "value"}` (JSON формат)
+     - Public: отметьте для публичной настройки
+   - Нажмите "Create"
+
+3. **Редактирование:**
+   - Нажмите "Edit" на любой настройке
+   - Измените значение или видимость
+   - Нажмите "Update"
+
+4. **Просмотр истории:**
+   - Нажмите "History" на любой настройке
+   - Увидите все изменения с предыдущими и новыми значениями
+
+5. **Удаление:**
+   - Нажмите "Delete" на любой настройке
+   - Подтвердите удаление
+
+## 💻 Полезные команды
+
 ```bash
-pnpm install
-```
-
-2. Start PostgreSQL (using Docker or local installation):
-```bash
-docker run -d \
-  --name settings-postgres \
-  -e POSTGRES_DB=settings_db \
-  -e POSTGRES_USER=admin \
-  -e POSTGRES_PASSWORD=password \
-  -p 5432:5432 \
-  postgres:15-alpine
-```
-
-3. Set up environment variables:
-
-**Backend** (`apps/backend/.env`):
-```env
-DATABASE_HOST=localhost
-DATABASE_PORT=5432
-DATABASE_USER=admin
-DATABASE_PASSWORD=password
-DATABASE_NAME=settings_db
-API_TOKEN=secret-token-123
-PORT=3001
-```
-
-**Frontend** (`apps/frontend/.env.local`):
-```env
-NEXT_PUBLIC_API_URL=http://localhost:3001
-NEXT_PUBLIC_API_TOKEN=secret-token-123
-```
-
-4. Run database migrations:
-```bash
-cd apps/backend
-pnpm migration:run
-```
-
-5. Start development servers:
-```bash
-# From root directory
+# Запуск в dev режиме (локально, без Docker)
 pnpm dev
+
+# Сборка всех приложений
+pnpm build
+
+# Docker команды
+pnpm docker:up          # Запустить с пересборкой
+pnpm docker:down        # Остановить и удалить контейнеры
+pnpm docker:rebuild     # Быстрая пересборка
+
+# Логи
+pnpm logs              # Все логи
+pnpm logs:backend      # Только backend
+pnpm logs:frontend     # Только frontend
+
+# Миграции
+pnpm migrate           # Запустить миграции в Docker
 ```
 
-This will start both frontend and backend in development mode.
+## 🔍 Проверка работоспособности
 
-## API Endpoints
-
-### Public Endpoints (no token required for public settings)
-- `GET /api/settings?environment=development` - Get all settings
-- `GET /api/settings/:key?environment=development` - Get specific setting
-
-### Protected Endpoints (require `x-api-token` header)
-- `POST /api/settings` - Create new setting
-- `PATCH /api/settings/:id` - Update setting
-- `DELETE /api/settings/:id` - Delete setting
-- `GET /api/settings/:id/history` - Get change history
-
-### Authentication
-
-Protected endpoints require the `x-api-token` header:
+### Проверка контейнеров
 ```bash
-curl -H "x-api-token: secret-token-123" http://localhost:3001/api/settings
+docker ps
+
+# Должны быть запущены:
+# - settings-db (postgres)
+# - settings-backend (nestjs)
+# - settings-frontend (nextjs)
 ```
 
-## Database Schema
-
-### Settings Table
-- Composite unique constraint on `(key, environment)`
-- Allows same key for different environments
-- Prevents duplicates within same environment
-
-### Settings History Table
-- Tracks all changes with previous and new values
-- Cascade delete when setting is removed
-- Optimized indexes for fast queries
-
-## Scripts
-
+### Проверка API
 ```bash
-# Development
-pnpm dev                 # Start all apps in dev mode
-pnpm build              # Build all apps
+# Получить все настройки (с токеном)
+curl -H "x-api-token: secret-token-123" \
+  http://localhost:3001/api/settings?environment=development
 
-# Docker
-pnpm docker:up          # Start all services with Docker
-pnpm docker:down        # Stop and remove all containers
-
-# Database
-pnpm migrate            # Run migrations in Docker container
+# Создать настройку
+curl -X POST http://localhost:3001/api/settings \
+  -H "Content-Type: application/json" \
+  -H "x-api-token: secret-token-123" \
+  -d '{
+    "key": "test_key",
+    "environment": "development",
+    "value": {"test": "value"},
+    "is_public": true
+  }'
 ```
 
-## Environment Variables
+## 📁 Структура проекта
 
-### Backend
-- `DATABASE_HOST` - PostgreSQL host
-- `DATABASE_PORT` - PostgreSQL port
-- `DATABASE_USER` - Database user
-- `DATABASE_PASSWORD` - Database password
-- `DATABASE_NAME` - Database name
-- `API_TOKEN` - API authentication token
-- `PORT` - Backend server port
+```
+settings-ai/
+├── apps/
+│   ├── backend/          # NestJS API
+│   └── frontend/         # Next.js 14
+├── packages/
+│   └── types/            # Общие TypeScript типы
+├── docker-compose.yml    # Docker оркестрация
+└── README.md
+```
 
-### Frontend
-- `NEXT_PUBLIC_API_URL` - Backend API URL
-- `NEXT_PUBLIC_API_TOKEN` - API token for authenticated requests
+## 🗄️ Схема базы данных
 
-## Key Features Explained
+### Таблица settings
+- Композитный уникальный индекс: `UNIQUE(key, environment)`
+- Позволяет одинаковый ключ для разных окружений
+- Запрещает дубликаты в одном окружении
 
-### Composite Unique Constraint
-The database enforces `UNIQUE(key, environment)`, allowing:
-- ✅ `api_url` in development
-- ✅ `api_url` in production
-- ❌ Duplicate `api_url` in development
+### Таблица settings_history
+- Внешний ключ к settings с CASCADE delete
+- Хранит все изменения с предыдущими и новыми значениями
+- Индекс для быстрого поиска истории
 
-### Transaction-based History
-All setting updates use database transactions to ensure:
-1. Current value is read
-2. History record is created
-3. Setting is updated
-All operations succeed or fail together.
+## 🔧 Решение проблем
 
-### Public vs Private Settings
-- **Public settings**: Visible to all (e.g., `api_url`, `max_connections`)
-- **Private settings**: Require API token (e.g., `database_url`, `api_key`)
-
-## Development
-
-### Adding a Migration
+### Backend не запускается
 ```bash
-cd apps/backend
-pnpm migration:generate src/database/migrations/MigrationName
+# Проверьте логи
+docker logs settings-backend
+
+# Пересоздайте базу данных
+pnpm docker:down
+docker volume rm settings-ai_postgres_data
+pnpm docker:up
 ```
 
-### Building Shared Packages
+### Порты заняты
 ```bash
-pnpm --filter @settings-platform/types build
+# Найдите процесс
+lsof -i :3000
+
+# Или измените порты в docker-compose.yml
 ```
 
-## License
+Подробнее см. [TROUBLESHOOTING.md](./TROUBLESHOOTING.md)
+
+## 📚 Документация
+
+- [README.md](./README.md) - Полная документация (English)
+- [QUICKSTART.md](./QUICKSTART.md) - Быстрый старт
+- [FIX_401_ERROR.md](./FIX_401_ERROR.md) - Исправление ошибки 401
+- [TROUBLESHOOTING.md](./TROUBLESHOOTING.md) - Решение проблем
+- [TECHNICAL_DETAILS.md](./TECHNICAL_DETAILS.md) - Технические детали
+- [ARCHITECTURE.md](./ARCHITECTURE.md) - Архитектура системы
+
+## ✨ Ключевые особенности реализации
+
+### 1. Композитный уникальный индекс
+Позволяет:
+- ✅ `api_url` в development
+- ✅ `api_url` в production
+
+Запрещает:
+- ❌ Дубликат `api_url` в development
+
+### 2. Транзакционная история
+При каждом обновлении:
+1. Читается текущее значение
+2. Записывается в историю
+3. Обновляется настройка
+
+Все операции выполняются атомарно в одной транзакции.
+
+### 3. Публичные vs Приватные настройки
+- **Публичные**: Видны всем (например, `api_url`, `max_connections`)
+- **Приватные**: Требуют API токен (например, `database_url`, `api_key`)
+
+## 🎉 Статус проекта
+
+**Статус**: ✅ ГОТОВО К ИСПОЛЬЗОВАНИЮ
+
+Все требования реализованы:
+- ✅ Монорепо с pnpm workspaces
+- ✅ NestJS backend с TypeORM
+- ✅ Next.js 14 frontend с App Router
+- ✅ PostgreSQL с оптимизированной схемой
+- ✅ Docker контейнеризация
+- ✅ Транзакционная история
+- ✅ Композитный уникальный индекс
+- ✅ API токен аутентификация
+- ✅ Современный UI со всеми функциями
+- ✅ Полная документация
+
+Проект запускается одной командой: `pnpm docker:up`
+
+## 📄 Лицензия
 
 MIT

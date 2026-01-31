@@ -7,7 +7,11 @@
     "build": "pnpm --filter \"./apps/*\" build",
     "docker:up": "docker-compose up --build",
     "docker:down": "docker-compose down -v",
-    "migrate": "docker-compose exec backend pnpm migration:run"
+    "docker:rebuild": "docker-compose down && docker-compose up --build -d",
+    "migrate": "docker-compose exec backend pnpm migration:run",
+    "logs": "docker-compose logs -f",
+    "logs:backend": "docker-compose logs -f backend",
+    "logs:frontend": "docker-compose logs -f frontend"
   },
   "devDependencies": {
     "typescript": "^5.3.3"

@@ -15,7 +15,7 @@ export class SettingsService {
     @InjectRepository(SettingHistory)
     private historyRepository: Repository<SettingHistory>,
     private dataSource: DataSource,
-  ) {}
+  ) { }
 
   async findAll(environment: Environment, includePrivate: boolean = false): Promise<Setting[]> {
     const query = this.settingsRepository
@@ -26,7 +26,7 @@ export class SettingsService {
       query.andWhere('setting.is_public = :isPublic', { isPublic: true });
     }
 
-    return query.getMany();
+    return (await query.getMany()).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   }
 
   async findOne(key: string, environment: Environment, includePrivate: boolean = false): Promise<Setting> {
@@ -50,7 +50,7 @@ export class SettingsService {
 
   async findById(id: string): Promise<Setting> {
     const setting = await this.settingsRepository.findOne({ where: { id } });
-    
+
     if (!setting) {
       throw new NotFoundException(`Setting with id "${id}" not found`);
     }
@@ -78,14 +78,12 @@ export class SettingsService {
     await queryRunner.startTransaction();
 
     try {
-      // Get current setting
       const currentSetting = await queryRunner.manager.findOne(Setting, { where: { id } });
-      
+
       if (!currentSetting) {
         throw new NotFoundException(`Setting with id "${id}" not found`);
       }
 
-      // Save to history
       const history = queryRunner.manager.create(SettingHistory, {
         setting_id: id,
         previous_value: currentSetting.value,
@@ -94,14 +92,13 @@ export class SettingsService {
       });
       await queryRunner.manager.save(SettingHistory, history);
 
-      // Update setting
       if (updateSettingDto.value !== undefined) {
         currentSetting.value = updateSettingDto.value;
       }
       if (updateSettingDto.is_public !== undefined) {
         currentSetting.is_public = updateSettingDto.is_public;
       }
-      
+
       const updatedSetting = await queryRunner.manager.save(Setting, currentSetting);
 
       await queryRunner.commitTransaction();
@@ -116,7 +113,7 @@ export class SettingsService {
 
   async remove(id: string): Promise<void> {
     const result = await this.settingsRepository.delete(id);
-    
+
     if (result.affected === 0) {
       throw new NotFoundException(`Setting with id "${id}" not found`);
     }
@@ -124,7 +121,7 @@ export class SettingsService {
 
   async getHistory(id: string): Promise<SettingHistory[]> {
     const setting = await this.findById(id);
-    
+
     return this.historyRepository.find({
       where: { setting_id: setting.id },
       order: { changed_at: 'DESC' },

@@ -11,7 +11,7 @@ interface HistoryModalProps {
 
 export function HistoryModal({ isOpen, onClose, settingId }: HistoryModalProps) {
   const { data: history, isLoading } = useQuery({
-    queryKey: ['history', settingId],
+    queryKey: ['history', settingId, isOpen],
     queryFn: () => settingsApi.getHistory(settingId),
     enabled: isOpen,
   })
@@ -55,7 +55,7 @@ export function HistoryModal({ isOpen, onClose, settingId }: HistoryModalProps) 
                     </p>
                   </div>
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-4 mt-3">
                   <div>
                     <p className="text-xs font-medium text-gray-700 mb-1">Previous Value:</p>
